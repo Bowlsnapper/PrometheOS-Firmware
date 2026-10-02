@@ -63,10 +63,10 @@ namespace PrometheOSPacker.Helpers
             return result;
         }
 
-        public static byte[] ExtractPrometheOS(string modchip)
+        public static byte[] ExtractPrometheOS(string modchip, string basefile)
         {
             var slnFolder = Utility.GetSlnFolder();
-            var prometheosSourcePath = Path.GetFullPath($"..\\Input\\prometheos-{modchip}.bin", slnFolder);
+            var prometheosSourcePath = Path.GetFullPath($"..\\Input\\{basefile}.bin", slnFolder);
             if (File.Exists(prometheosSourcePath) == false)
             {
                 Console.WriteLine($"Error: Looks like you didnt suppliy prometheos-{modchip}.bin in input folder.");
@@ -138,133 +138,6 @@ namespace PrometheOSPacker.Helpers
             File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-tools.xbe"), tools);
         }
 
-        public static void PackageXenium(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, (512 + 96) * 1024);
-
-            var firmware = new byte[2048 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x100000, 512 * 1024);
-            Array.Copy(promethosxbeBank, 512 * 1024, firmware, 0x1e0000, 96 * 1024);
-            Array.Copy(prometheos, 0, firmware, 0x180000, prometheos.Length);
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
-        }
-
-        public static void PackageXecuter(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, 655360);
-
-            var firmware = new byte[2048 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x040000, promethosxbeBank.Length);
-            Array.Copy(prometheos, 0, firmware, 0x000000, prometheos.Length);
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
-        }
-
-        public static void PackageXchanger(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, 508 * 1024);
-
-            var firmware = new byte[1024 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x000000, 508 * 1024);
-            Array.Copy(prometheos, 0, firmware, 0x0C0000, prometheos.Length);
-
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
-        }
-
-        public static void PackageSmartxxOpx(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, (768 - 64) * 1024);
-
-            var firmware = new byte[2 * 1024 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x110000, (768 - 64) * 1024);
-            Array.Copy(prometheos, 0, firmware, 0x1c0000, prometheos.Length);
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
-        }
-
-        public static void PackageSmartxx(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, (1024 - 64) * 1024);
-
-            var firmware = new byte[4 * 1024 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x200000, (1024 - 64) * 1024);
-            Array.Copy(prometheos, 0, firmware, 0x1c0000, prometheos.Length);
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
-        }
-
         private static void PackageModxoVariant(byte[] prometheos, string variant, string modchip, uint familyId)
         {
             var slnFolder = Utility.GetSlnFolder();
@@ -298,69 +171,15 @@ namespace PrometheOSPacker.Helpers
         public static void PackageModxo(string modchip)
         {
             var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS($"{modchip}-official-pico");
+            var prometheos = ExtractPrometheOS(modchip, "Official Pico Prometheos V1.6.0");
             uint defaultFamilyId = 0xE48BFF56;
 
-            PackageModxoVariant(prometheos, "official-pico", modchip, defaultFamilyId);
-            PackageModxoVariant(prometheos, "official-pico2", modchip, 0xE48BFF59);
-            PackageModxoVariant(prometheos, "rp2040-zero-tiny", modchip, defaultFamilyId);
-            PackageModxoVariant(prometheos, "yd-rp2040", modchip, defaultFamilyId);
-            PackageModxoVariant(prometheos, "xiao-rp2040", modchip, defaultFamilyId);
+            PackageModxoVariant(prometheos, "bsx", modchip, defaultFamilyId);
 
             if (File.Exists("modxo-custom.bin"))
             {
                 PackageModxoVariant(prometheos, "custom", modchip, defaultFamilyId);
             }
-        }
-
-        public static void PackageAladdin1mb(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, 508 * 1024);
-
-            var firmware = new byte[1024 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x000000, 508 * 1024);
-            Array.Copy(prometheos, 0, firmware, 0x0C0000, prometheos.Length);
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
-        }
-
-        public static void PackageAladdin2mb(string modchip)
-        {
-            var slnFolder = Utility.GetSlnFolder();
-            var prometheos = ExtractPrometheOS(modchip);
-
-            var promethosXbePath = Path.GetFullPath($"..\\PrometheOSXbe\\PrometheOSXbe\\Release-{modchip}\\PrometheOS.xbe", slnFolder);
-            if (File.Exists(promethosXbePath) == false)
-            {
-                Console.WriteLine("Error: Looks like you didnt build PrometheOSXbe.");
-                return;
-            }
-
-            Console.WriteLine("Packing PrometheOS Xbe...");
-            var promethosxbeBank = CompressBank(promethosXbePath, (768 - 36) * 1024);
-
-            var firmware = new byte[2 * 1024 * 1024];
-            Array.Fill<byte>(firmware, 0xff, 0, firmware.Length);
-            Array.Copy(promethosxbeBank, 0, firmware, 0x140000, (768 - 36) * 1024);
-            Array.Copy(prometheos, 0, firmware, 0x100000, prometheos.Length);
-
-            var buildPath = Path.Combine(slnFolder, "Build");
-            Directory.CreateDirectory(buildPath);
-            File.WriteAllBytes(Path.Combine(buildPath, $"prometheos-{modchip.ToLower()}.bin"), firmware);
         }
 
         public static void FtpXeniumOS()

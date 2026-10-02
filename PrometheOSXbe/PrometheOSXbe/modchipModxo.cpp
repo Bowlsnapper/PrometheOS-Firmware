@@ -101,13 +101,14 @@
 // This must match enum from:
 // https://github.com/Team-Resurgent/Modxo/blob/main/src/modxo/modxo_ports.h#L36
 typedef enum {
-    MODXO_VARIANT_OFFICIAL_PICO,
-    MODXO_VARIANT_OFFICIAL_PICO2,
-    MODXO_VARIANT_RP2040_ZERO_TINY,
-    MODXO_VARIANT_YD_RP2040,
-    MODXO_VARIANT_XIAO_RP2040,
-    MODXO_VARIANT_R3MUX,
-    MODXO_VARIANT_WEACT,
+    MODXO_VARIANT_OFFICIAL_PICO = 0,
+    MODXO_VARIANT_OFFICIAL_PICO2 = 1,
+    MODXO_VARIANT_RP2040_ZERO_TINY = 2,
+    MODXO_VARIANT_YD_RP2040 = 3,
+    MODXO_VARIANT_XIAO_RP2040 = 4,
+    MODXO_VARIANT_R3MUX = 5,
+    MODXO_VARIANT_WEACT = 6,
+    MODXO_VARIANT_BSX = 20,
 } MODXO_VARIANT_TYPE;
 
 static uint8_t getI2cAddress(bool current) {
@@ -177,6 +178,9 @@ char* modchipModxo::getName() {
             break;
         case MODXO_VARIANT_WEACT:
             variantName = "Weact";
+            break;
+        case MODXO_VARIANT_BSX:
+            variantName = "BSX";
             break;
     }
 
